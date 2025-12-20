@@ -6,6 +6,7 @@ import sys
 
 BREEDTE, HOOGTE = 640, 360
 screen = py.display.set_mode((BREEDTE, HOOGTE))
+py.display.set_caption("Box Sizer")
 
 
 clock = py.time.Clock()
