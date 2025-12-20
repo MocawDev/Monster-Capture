@@ -1,40 +1,87 @@
 import pygame as py
 py.init()
 
+import random
+import sys
+
 BREEDTE, HOOGTE = 640, 360
 screen = py.display.set_mode((BREEDTE, HOOGTE))
-py.display.set_caption("Monster Capture")
-icon = py.image.load("assets/images/Camera_Icon.png")
-py.display.set_icon(icon)
-
-#py.display.toggle_fullscreen()
 
 clock = py.time.Clock()
 
-#images
-grass_image = py.image.load("assets/images/Grass.png").convert_alpha()
-grass_size = 250
-grass = py.transform.scale(grass_image, (grass_size, grass_size))
+#text
+font = py.font.Font(None, 32)
 
-def Menu():
-    Quit_Button_Width, Quit_Button_Height = 320, 180
-    Quit_Button_X, Quit_Button_Y = (BREEDTE - Quit_Button_Width) //2, (HOOGTE - Quit_Button_Height) //2
-    Quit_Button = py.draw.rect(screen, (5,5,5), (Quit_Button_X, Quit_Button_Y, Quit_Button_Width, Quit_Button_Height))
+user_text = ""
+currently_choosing_size = True
 
+#cubes
+rec_size = user_text
 
-#Screen
-Playing = True
-while Playing:
+rec_1_x, rec_1_y = BREEDTE/2 - rec_size/2, HOOGTE/2 - rec_size/2
+rec_2_x, rec_2_y = BREEDTE/2 - 30 - rec_size/2, HOOGTE/2 + 30 - rec_size/2
+
+def Cube():
+    
+    #rec_1_x, rec_1_y = 60, 60
+    #rec_2_x, rec_2_y = 30, 30
+
+    #rec_1_x, rec_1_y = 160, 160
+    #rec_2_x, rec_2_y = 0, 0
+
+    #vierkant
+    rec_1 = py.draw.rect(screen, (255,0,0), (rec_1_x, rec_1_y, rec_size, rec_size), 2)
+    rec_2 = py.draw.rect(screen, (255,0,0), (rec_2_x, rec_2_y, rec_size, rec_size), 2)
+
+    #boven line
+    line_1 = py.draw.line(screen, (255,0,0), (rec_1_x, rec_1_y), (rec_2_x, rec_2_y), 2)
+    line_2 = py.draw.line(screen, (255,0,0), (rec_1_x + 120, rec_1_y), (rec_2_x + 120, rec_2_y), 2)
+
+    #onder line
+    line_3 = py.draw.line(screen, (255,0,0), (rec_1_x, rec_1_y + 120), (rec_2_x, rec_2_y + 120), 2)
+    line_4 = py.draw.line(screen, (255,0,0), (rec_1_x + 120, rec_1_y + 120), (rec_2_x + 120, rec_2_y + 120), 2)
+
+playing = True
+while playing:
     for event in py.event.get():
         if event.type == py.QUIT:
-            Playing = False
+            playing = False
         if event.type == py.KEYDOWN:
-            if event.key == py.K_ESCAPE:
-                escape = 1
-                print(escape)
-                Menu()
-    
-    #screen.blit(grass, (50, 50))
+            if event.key == py.K_r and not currently_choosing_size:
+                screen.fill(0,0,0)
+                currently_choosing_size = True
+                user_text = ""
+            if event.key == py.K_BACKSPACE and currently_choosing_size:
+                user_text = user_text[:-1]
+            elif event.key == py.K_SPACE:
+                rec_size = int(user_text)
+                currently_choosing_size = False
+            else:
+                user_text += event.unicode
+
+    if currently_choosing_size:
+        screen.fill((0,0,0))
+        text_surface = font.render(user_text, True, (255,255,255))
+        screen.blit(text_surface, (0,0))
+    else:
+        screen.fill((0,0,0))
+
+        keys = py.key.get_pressed()
+        if keys[py.K_w]:
+            rec_1_y -= 1
+            rec_2_y -= 1
+        elif keys[py.K_s]:
+            rec_1_y += 1
+            rec_2_y += 1
+        elif keys[py.K_a]:
+            rec_1_x -= 1
+            rec_2_x -= 1
+        elif keys[py.K_d]:
+            rec_1_x += 1
+            rec_2_x += 1
+        
+        Cube()
+
 
     py.display.flip()
     clock.tick(60)
